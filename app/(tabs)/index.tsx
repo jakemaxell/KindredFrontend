@@ -1,98 +1,168 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
+import * as Haptics from 'expo-haptics';
+import { useCallback, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { SwipeCard, type CardData } from '@/components/swipe-card';
+import { useSwipe } from '@/contexts/swipe-context';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Colors } from '@/constants/theme';
+import { MOCK_CARDS } from '@/data/mock-cards';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
 
-export default function HomeScreen() {
+export default function SwipeScreen() {
+  const [cards, setCards] = useState<CardData[]>(MOCK_CARDS);
+  const { addLike } = useSwipe();
+
+  const handleSwipeRight = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    const top = cards[0];
+    if (top) {
+      addLike(top);
+      setCards((prev) => prev.slice(1));
+    }
+  }, [cards, addLike]);
+
+  const handleSwipeLeft = useCallback(() => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setCards((prev) => prev.slice(1));
+  }, []);
+
+  const topCard = cards[0];
+  const nextCard = cards[1];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={styles.header}>
+        <ThemedText type="title">Kindred</ThemedText>
+        <ThemedText style={styles.tagline}>
+          Books & Bikes • Swipe to connect
         </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <View style={styles.cardStack}>
+        {nextCard && (
+          <View style={styles.nextCard}>
+            <SwipeCard
+              data={nextCard}
+              onSwipeLeft={handleSwipeLeft}
+              onSwipeRight={handleSwipeRight}
+              index={1}
+            />
+          </View>
+        )}
+        {topCard ? (
+          <SwipeCard
+            data={topCard}
+            onSwipeLeft={handleSwipeLeft}
+            onSwipeRight={handleSwipeRight}
+            index={0}
+          />
+        ) : (
+          <View style={styles.emptyState}>
+            <ThemedText type="title" style={styles.emptyTitle}>
+              No more cards
+            </ThemedText>
+            <ThemedText style={styles.emptySubtitle}>
+              Check your matches or come back later for new recommendations.
+            </ThemedText>
+          </View>
+        )}
+      </View>
+
+      {topCard && (
+        <View style={styles.actions}>
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              handleSwipeLeft();
+            }}
+            style={({ pressed }) => [
+              styles.actionButton,
+              styles.nopeButton,
+              pressed && styles.actionPressed,
+            ]}>
+            <IconSymbol name="close" size={32} color="#EF4444" />
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              handleSwipeRight();
+            }}
+            style={({ pressed }) => [
+              styles.actionButton,
+              styles.likeButton,
+              pressed && styles.actionPressed,
+            ]}>
+            <IconSymbol name="heart.fill" size={32} color={Colors.dark.ember} />
+          </Pressable>
+        </View>
+      )}
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+    backgroundColor: '#0D0D0D',
+  },
+  header: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
+    paddingBottom: 16,
+  },
+  tagline: {
+    marginTop: 4,
+    color: '#9CA3AF',
+    fontSize: 14,
+  },
+  cardStack: {
+    flex: 1,
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  nextCard: {
     position: 'absolute',
+  },
+  emptyState: {
+    padding: 48,
+    alignItems: 'center',
+  },
+  emptyTitle: {
+    textAlign: 'center',
+  },
+  emptySubtitle: {
+    marginTop: 12,
+    textAlign: 'center',
+    color: '#9CA3AF',
+    lineHeight: 24,
+  },
+  actions: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 48,
+    paddingVertical: 32,
+    paddingBottom: 48,
+  },
+  actionButton: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nopeButton: {
+    backgroundColor: 'rgba(239, 68, 68, 0.15)',
+    borderWidth: 2,
+    borderColor: 'rgba(239, 68, 68, 0.5)',
+  },
+  likeButton: {
+    backgroundColor: 'rgba(232, 93, 4, 0.2)',
+    borderWidth: 2,
+    borderColor: Colors.dark.ember,
+  },
+  actionPressed: {
+    opacity: 0.7,
+    transform: [{ scale: 0.95 }],
   },
 });

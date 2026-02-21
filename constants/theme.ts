@@ -1,29 +1,41 @@
 /**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
+ * Kindred - Dark theme for BookTok and motorcycle enthusiasts.
+ * Ember-inspired palette: warm oranges, ambers, deep blacks.
  */
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+// Kindred accent: warm glow
+const emberOrange = '#E85D04';
+const emberAmber = '#F48C06';
+const emberDark = '#0D0D0D';
+const emberGray = '#1A1A1A';
+const emberBorder = '#2D2D2D';
 
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    text: '#ECEDEE',
+    background: emberDark,
+    tint: emberOrange,
+    icon: '#9BA1A6',
+    tabIconDefault: '#6B7280',
+    tabIconSelected: emberOrange,
+    card: emberGray,
+    cardBorder: emberBorder,
+    ember: emberOrange,
+    emberMuted: emberAmber,
   },
   dark: {
     text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
+    background: emberDark,
+    tint: emberOrange,
     icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    tabIconDefault: '#6B7280',
+    tabIconSelected: emberOrange,
+    card: emberGray,
+    cardBorder: emberBorder,
+    ember: emberOrange,
+    emberMuted: emberAmber,
   },
 };
 
